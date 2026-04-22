@@ -1,0 +1,768 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;background:#EFEDE8;color:#181818}
+@keyframes pop{0%,100%{transform:scale(1)}45%{transform:scale(1.07)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes countUp{from{opacity:0;transform:translateY(6px) scale(.8)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(236,196,44,.4)}50%{box-shadow:0 0 0 8px rgba(236,196,44,0)}}
+.app{min-height:100vh}
+.hdr{background:#181818;display:flex;align-items:stretch;position:sticky;top:0;z-index:200}
+.hdr-strip{width:6px;background:#ECC42C;flex-shrink:0}
+.hdr-inner{flex:1;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-badge{border:2px solid #ECC42C;border-radius:5px;padding:2px 7px;font-size:10px;font-weight:800;color:#ECC42C;letter-spacing:2px}
+.logo-name{color:#fff;font-size:14.5px;font-weight:700}
+.logo-sub{color:#ECC42C99;font-size:9.5px;letter-spacing:1.5px;margin-top:1px}
+.hdr-pts{background:#FFFFFF14;border:1px solid #FFFFFF20;border-radius:30px;padding:6px 18px;display:flex;align-items:center;gap:10px;cursor:default}
+.pts-val{font-size:22px;font-weight:800;color:#ECC42C;line-height:1;min-width:36px;text-align:center;transition:all .2s}
+.pts-val.bump{animation:countUp .3s ease}
+.pts-lbl{font-size:10px;color:#FFFFFF66;line-height:1.3}
+
+.nav{background:#fff;border-bottom:1px solid #E4E2DA;display:flex;overflow-x:auto;position:sticky;top:52px;z-index:100}
+.nav-tab{padding:13px 16px;font-size:12.5px;font-weight:600;cursor:pointer;border:none;background:none;color:#999;transition:all .2s;white-space:nowrap;position:relative;letter-spacing:.3px;display:flex;align-items:center;gap:7px}
+.nav-tab::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:3px;background:var(--tc);transform:scaleX(0);transform-origin:center;transition:transform .25s ease}
+.nav-tab:hover{color:#444;background:#F8F7F3}
+.nav-tab.active{color:var(--tc)}
+.nav-tab.active::after{transform:scaleX(1)}
+.nav-badge{background:var(--tc)22;color:var(--tc);font-size:10px;font-weight:800;border-radius:20px;padding:1px 7px;min-width:20px;text-align:center}
+.nav-tab.active .nav-badge{background:var(--tc);color:#fff}
+
+.sec-banner{padding:18px 20px 14px;background:#fff;border-bottom:1px solid #E4E2DA}
+.sec-title{font-size:21px;font-weight:800;color:var(--sc);letter-spacing:-.3px}
+.sec-meta{font-size:12.5px;color:#999;margin-top:2px}
+.sec-prog-bar{height:5px;background:#EAE8E2;border-radius:3px;margin-top:12px;overflow:hidden}
+.sec-prog-fill{height:100%;border-radius:3px;background:var(--sc);transition:width .5s cubic-bezier(.4,0,.2,1)}
+.sec-stats{display:flex;gap:20px;margin-top:8px}
+.sec-stat{font-size:12.5px;color:#888}
+.sec-stat strong{color:#181818}
+
+.main{max-width:780px;margin:0 auto;padding:18px 14px}
+
+.ex-card{background:#fff;border-radius:12px;border:1px solid #E4E2DA;margin-bottom:14px;overflow:hidden;transition:border-color .3s,box-shadow .3s}
+.ex-card:hover{border-color:#D0CEC5}
+.ex-card.done{border-color:var(--sc)55}
+.ex-hdr{padding:14px 16px 10px 0;display:flex;align-items:flex-start;gap:0;border-left:4px solid var(--sc)}
+.ex-hdr-left{padding:0 14px;flex:1;display:flex;align-items:flex-start;gap:10px}
+.ex-num{width:26px;height:26px;border-radius:50%;background:var(--sc)18;color:var(--sc);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.ex-info{flex:1}
+.ex-tag{display:inline-block;padding:2px 9px;border-radius:10px;font-size:10px;font-weight:800;background:var(--sc)14;color:var(--sc);letter-spacing:.6px;text-transform:uppercase;margin-bottom:4px}
+.ex-title{font-size:14.5px;font-weight:700;color:#181818;line-height:1.3}
+.ex-check{width:22px;height:22px;border-radius:50%;border:2px solid #D8D6CE;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;margin-right:14px;transition:all .35s}
+.ex-check.done{background:#2A7838;border-color:#2A7838}
+.check-icon{width:12px;height:12px;opacity:0;transition:opacity .2s .1s}
+.done .check-icon{opacity:1}
+
+.ex-body{padding:4px 16px 16px 16px}
+.note-box{background:#FFFAE0;border-left:3px solid #ECC42C;border-radius:0 8px 8px 0;padding:9px 12px;font-size:12.5px;color:#6B5000;margin-bottom:12px;line-height:1.55}
+.intro-box{background:#F4F3EF;border-radius:8px;padding:10px 14px;font-size:13.5px;color:#3A3830;margin-bottom:12px;line-height:1.55;border-left:3px solid #B0AEA8}
+.instr{font-size:13.5px;color:#3A3830;margin-bottom:14px;line-height:1.55;font-weight:500}
+.q-wrap{margin-bottom:16px}
+.q-wrap.shake{animation:shake .4s ease}
+.q-text{font-size:14px;color:#181818;margin-bottom:9px;line-height:1.6}
+.opts{display:flex;flex-wrap:wrap;gap:7px}
+.opt{padding:8px 16px;border-radius:8px;border:1.5px solid #D8D6CE;background:#fff;font-size:13.5px;cursor:pointer;transition:all .18s;color:#181818;font-family:inherit;position:relative}
+.opt:hover{border-color:#181818;background:#F4F3EF;transform:translateY(-2px)}
+.opt:active{transform:scale(.96)}
+.opt.selected{background:#181818;color:#fff;border-color:#181818;animation:pop .25s ease}
+.opt.correct{background:#EBF5EC;color:#1B6429;border-color:#68B87A;cursor:default;transform:none}
+.opt.wrong{background:#FAE9E9;color:#922020;border-color:#E08080;cursor:default;transform:none;animation:shake .4s ease}
+.opt.reveal{background:#EBF5EC;color:#1B6429;border-color:#68B87A;cursor:default;transform:none}
+.fb{border-radius:8px;padding:9px 13px;font-size:13px;line-height:1.55;margin-top:8px;animation:slideUp .22s ease;border-left:3px solid}
+.fb.ok{background:#EBF5EC;color:#1B6429;border-left-color:#68B87A}
+.fb.no{background:#FAE9E9;color:#922020;border-left-color:#E08080}
+
+.story-line{font-size:14.5px;line-height:2.6;color:#181818;display:flex;flex-wrap:wrap;align-items:baseline;gap:3px}
+.s-sel{padding:4px 10px;border-radius:6px;border:2px solid #D8D6CE;background:#fff;font-size:13.5px;font-family:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;padding-right:22px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5'%3E%3Cpath d='M0 0l4.5 5L9 0z' fill='%23999'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 5px center;transition:all .15s;color:#181818}
+.s-sel:hover{border-color:#888}
+.s-sel.ok{border-color:#68B87A;background-color:#EBF5EC;color:#1B6429}
+.s-sel.no{border-color:#E08080;background-color:#FAE9E9;color:#922020}
+
+.bank{display:flex;flex-wrap:wrap;gap:7px;padding:12px;background:#F7F6F2;border-radius:10px;margin-bottom:10px;min-height:46px;border:2px dashed #D0CEC8;transition:border-color .2s}
+.bank-label{font-size:10px;font-weight:700;color:#AAA;text-transform:uppercase;letter-spacing:1px;width:100%;margin-bottom:4px}
+.cls-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.cls-col{border-radius:10px;padding:11px;min-height:80px;border:2px solid var(--bd);background:var(--bg)}
+.col-head{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--hc);margin-bottom:8px}
+.col-items{display:flex;flex-wrap:wrap;gap:6px;min-height:28px}
+.chip{padding:5px 12px;border-radius:20px;font-size:13px;cursor:pointer;border:1.5px solid;transition:all .15s;font-family:inherit;user-select:none}
+.chip:hover{transform:translateY(-2px)}
+.chip.bank-chip{background:#fff;border-color:#C8C6BC;color:#181818}
+.chip.a-chip{border-color:var(--ca);background:var(--ca-bg);color:var(--ca)}
+.chip.b-chip{border-color:var(--cb);background:var(--cb-bg);color:var(--cb)}
+.chip.ok-chip{border-color:#68B87A!important;background:#EBF5EC!important;color:#1B6429!important;cursor:default}
+.chip.no-chip{border-color:#E08080!important;background:#FAE9E9!important;color:#922020!important;cursor:default}
+.chip.sel-chip{background:#181818!important;color:#fff!important;border-color:#181818!important;animation:pop .2s ease}
+
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.match-col-head{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#AAA;margin-bottom:8px}
+.m-item{padding:9px 14px;border-radius:8px;border:1.5px solid #D8D6CE;font-size:13.5px;cursor:pointer;transition:all .15s;background:#fff;text-align:center;margin-bottom:6px}
+.m-item:hover{border-color:#181818;transform:translateY(-2px)}
+.m-item.msel{background:#181818;color:#fff;border-color:#181818;animation:pop .2s ease}
+.m-item.mpaired{background:#EBF5EC;color:#1B6429;border-color:#68B87A;cursor:default}
+.m-item.mbad{background:#FAE9E9;color:#922020;border-color:#E08080;cursor:default}
+
+.read-box{background:#FFFCF5;border:1px solid #E8E0C8;border-radius:10px;padding:15px;font-size:13.5px;line-height:1.8;color:#2A2820;margin-bottom:14px;max-height:185px;overflow-y:auto}
+.read-box p{margin-bottom:8px}
+.vb-hi{background:#FFF8DC;border-bottom:2px solid #ECC42C;padding:1px 4px;border-radius:3px 3px 0 0}
+
+.ta{width:100%;padding:10px 14px;border-radius:8px;border:1.5px solid #D8D6CE;font-size:14px;font-family:inherit;resize:vertical;min-height:76px;color:#181818;background:#fff;line-height:1.55;transition:border-color .15s}
+.ta:focus{outline:none;border-color:#181818;box-shadow:0 0 0 3px rgba(24,24,24,.08)}
+.model-ans{background:#EBF5EC;border:1.5px solid #90C49A;border-radius:8px;padding:11px 14px;font-size:13.5px;color:#1B6429;margin-top:10px;line-height:1.55;animation:slideUp .22s ease}
+.model-lbl{font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;opacity:.6;display:block;margin-bottom:3px}
+.tip-row{font-size:12.5px;color:#6B5000;background:#FFFAE0;border-radius:6px;padding:6px 11px;margin-bottom:8px;line-height:1.5}
+
+.btn-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #F0EEE8}
+.btn-check{padding:10px 22px;border-radius:8px;background:#181818;color:#fff;border:none;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .18s;letter-spacing:.2px}
+.btn-check:hover{background:#2C2C2C;transform:translateY(-2px)}
+.btn-check:active{transform:scale(.97)}
+.btn-check:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.btn-retry{padding:9px 18px;border-radius:8px;background:#fff;color:#555;border:1.5px solid #D0CEC8;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .18s}
+.btn-retry:hover{background:#F4F3EF;border-color:#888;transform:translateY(-1px)}
+.score-pill{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:14px;font-weight:700;animation:slideUp .2s ease}
+.sp-great{background:#EBF5EC;color:#1B6429}
+.sp-ok{background:#FFFAE0;color:#8B7500}
+.sp-low{background:#FAE9E9;color:#922020}
+</style>
+
+<div class="app">
+<div class="hdr">
+  <div class="hdr-strip"></div>
+  <div class="hdr-inner">
+    <div class="logo">
+      <div class="logo-badge">ES</div>
+      <div>
+        <div class="logo-name">Spanish with Caro</div>
+        <div class="logo-sub">CUADERNO INTERACTIVO &nbsp;&middot;&nbsp; NIVEL B1</div>
+      </div>
+    </div>
+    <div class="hdr-pts">
+      <div>
+        <div class="pts-val" id="pts-val">0</div>
+      </div>
+      <div class="pts-lbl">puntos<br>totales</div>
+    </div>
+  </div>
+</div>
+<div class="nav" id="nav"></div>
+<div class="sec-banner" id="banner"></div>
+<div class="main" id="main"></div>
+</div>
+
+<script>
+const SC={gram:'#B83030',vocab:'#2A7838',prag:'#1A5FA8',comp:'#7030B0',escr:'#C06820'};
+const SECS=[
+  {id:'gram',label:'Gramática',clr:SC.gram,tag:'Gram.'},
+  {id:'vocab',label:'Vocabulario',clr:SC.vocab,tag:'Vocab.'},
+  {id:'prag',label:'Pragmática',clr:SC.prag,tag:'Prag.'},
+  {id:'comp',label:'Comprensión',clr:SC.comp,tag:'Comp.'},
+  {id:'escr',label:'Escritura',clr:SC.escr,tag:'Escr.'},
+];
+let active='gram',globalPts=0;
+
+const GRAM=[
+  {id:'g1',title:'Pretérito Perfecto — formación y usos',type:'mc',tag:'Gramática',
+   note:'🇨🇴 En Colombia el Pretérito Perfecto se usa para experiencias sin fecha o acciones del mismo día (hoy, esta mañana...).',
+   instr:'Elige la opción correcta en cada oración.',
+   items:[
+    {q:'Hoy yo ___ en un restaurante nuevo del centro.',opts:['he comido','comí','comía'],ans:'he comido',exp:'"Hoy" = período presente activo → Pretérito Perfecto.'},
+    {q:'¿___ alguna vez una arepa de choclo?',opts:['Comiste','Has comido','Comías'],ans:'Has comido',exp:'Experiencia vital sin fecha → Pretérito Perfecto.'},
+    {q:'Esta semana Camila ___ tres libros muy buenos.',opts:['leyó','ha leído','leía'],ans:'ha leído',exp:'"Esta semana" pertenece al período presente → Pretérito Perfecto.'},
+    {q:'Nunca ___ el Carnaval de Barranquilla.',opts:['vi','he visto','veía'],ans:'he visto',exp:'"Nunca" + experiencia vital → Pretérito Perfecto. (ver → visto, irregular)'},
+   ]},
+  {id:'g2',title:'Pretérito Indefinido — pasado lejano y completo',type:'mc',tag:'Gramática',
+   note:'🇨🇴 En el habla cotidiana colombiana el Indefinido es el tiempo del pasado más frecuente.',
+   instr:'Elige el tiempo verbal correcto.',
+   items:[
+    {q:'El año pasado yo ___ a San Andrés de vacaciones.',opts:['fui','he ido','iba'],ans:'fui',exp:'"El año pasado" = tiempo ya cerrado → Pretérito Indefinido.'},
+    {q:'Ayer Sofía ___ con su abuela por teléfono.',opts:['habló','ha hablado','hablaba'],ans:'habló',exp:'"Ayer" = día ya cerrado → Pretérito Indefinido.'},
+    {q:'Anoche nosotros ___ una película y ___ pizza.',opts:['vimos / pedimos','hemos visto / hemos pedido','veíamos / pedíamos'],ans:'vimos / pedimos',exp:'Secuencia de acciones pasadas y completas → Indefinido.'},
+    {q:'La semana pasada el equipo ___ el campeonato.',opts:['ganó','ha ganado','ganaba'],ans:'ganó',exp:'"La semana pasada" = tiempo lejano y cerrado → Indefinido.'},
+   ]},
+  {id:'g3',title:'Imperfecto vs. Indefinido — contraste en una historia',type:'story',tag:'Gramática',
+   instr:'Elige el tiempo verbal correcto. Recuerda: Indefinido = acción puntual; Imperfecto = descripción o hábito.',
+   parts:[
+    {t:'El viernes pasado '},{id:1,opts:['fue','era','ha sido'],ans:'fue',why:'Acción puntual → Indefinido.'},
+    {t:' un día especial. '},{id:2,opts:['Hacía','Hizo','Hace'],ans:'Hacía',why:'Descripción del clima → Imperfecto.'},
+    {t:' mucho sol y la ciudad '},{id:3,opts:['estaba','estuvo','ha estado'],ans:'estaba',why:'Descripción del estado → Imperfecto.'},
+    {t:' muy animada. De repente, Pedro '},{id:4,opts:['vio','veía','ha visto'],ans:'vio',why:'Acción puntual que interrumpe → Indefinido.'},
+    {t:' a su amiga. Ella '},{id:5,opts:['llevaba','llevó','ha llevado'],ans:'llevaba',why:'Descripción de apariencia → Imperfecto.'},
+    {t:' un sombrero rojo. Los dos '},{id:6,opts:['decidieron','decidían','han decidido'],ans:'decidieron',why:'Acción puntual y completa → Indefinido.'},
+    {t:' tomar un tinto juntos.'},
+   ]},
+  {id:'g4',title:'Pretérito Imperfecto — hábitos y descripciones',type:'mc',tag:'Gramática',
+   instr:'Elige la forma del Pretérito Imperfecto correcta.',
+   items:[
+    {q:'Antes yo ___ al parque todos los domingos con mi familia.',opts:['iba','fui','he ido'],ans:'iba',exp:'"Antes" + acción habitual del pasado → Imperfecto.'},
+    {q:'Cuando éramos niños, mi barrio ___ muy tranquilo.',opts:['fue','es','era'],ans:'era',exp:'Descripción de cómo era un lugar → Imperfecto.'},
+    {q:'La ventana ___ abierta cuando empezó a llover.',opts:['estuvo','estaba','ha estado'],ans:'estaba',exp:'Estado que rodea una acción puntual → Imperfecto.'},
+    {q:'De niña, Valentina siempre ___ arepas con su mamá.',opts:['preparó','preparaba','ha preparado'],ans:'preparaba',exp:'"Siempre" + acción habitual → Imperfecto.'},
+   ]},
+  {id:'g5',title:'Pluscuamperfecto — antes del pasado',type:'mc',tag:'Gramática',
+   intro:'El Pluscuamperfecto (había/habías/habían + participio) expresa una acción que ocurrió ANTES de otra acción ya pasada.',
+   instr:'Elige la forma correcta.',
+   items:[
+    {q:'Cuando llegué, mis amigos ya ___ el restaurante.',opts:['eligieron','habían elegido','elegían'],ans:'habían elegido',exp:'Elegir ocurrió ANTES de que yo llegara → Pluscuamperfecto.'},
+    {q:'Me di cuenta de que ___ el cargador en casa.',opts:['olvidé','había olvidado','olvidaba'],ans:'había olvidado',exp:'Olvidar ocurrió ANTES de darme cuenta → Pluscuamperfecto.'},
+    {q:'Antes de hablar, el director ya ___ su agenda.',opts:['abrió','abría','había abierto'],ans:'había abierto',exp:'Abrir la agenda fue ANTES de la reunión → Pluscuamperfecto.'},
+    {q:'El banco rechazó mi solicitud porque no ___ todos los documentos.',opts:['entregué','entregaba','había entregado'],ans:'había entregado',exp:'No entregar ocurrió ANTES de la decisión del banco → Pluscuamperfecto.'},
+   ]},
+];
+
+const VOCAB=[
+  {id:'v1',title:'Clasificación de marcadores temporales',type:'classify',tag:'Vocabulario',
+   instr:'Haz clic en un marcador del banco y luego en la columna donde pertenece.',
+   catA:'Pretérito Perfecto',catB:'Pretérito Indefinido',clrA:SC.prag,clrB:SC.gram,
+   items:[
+    {l:'hoy',a:'A'},{l:'ayer',a:'B'},{l:'esta semana',a:'A'},{l:'la semana pasada',a:'B'},
+    {l:'este mes',a:'A'},{l:'el año pasado',a:'B'},{l:'alguna vez',a:'A'},{l:'anoche',a:'B'},
+    {l:'todavía no',a:'A'},{l:'en 2015',a:'B'},{l:'este año',a:'A'},{l:'hace tres años',a:'B'},
+   ]},
+  {id:'v2',title:'Participios irregulares — une cada par',type:'match',tag:'Vocabulario',
+   instr:'Haz clic en un infinitivo y luego en su participio para crear el par.',
+   pairs:[
+    {l:'hacer',r:'hecho'},{l:'decir',r:'dicho'},{l:'escribir',r:'escrito'},
+    {l:'abrir',r:'abierto'},{l:'volver',r:'vuelto'},{l:'poner',r:'puesto'},
+    {l:'ver',r:'visto'},{l:'romper',r:'roto'},
+   ]},
+  {id:'v3',title:'Expresiones de tiempo: durante · desde · hasta · desde hacía',type:'mc',tag:'Vocabulario',
+   instr:'Elige la expresión de tiempo correcta.',
+   items:[
+    {q:'Estudié español ___ tres años en Bogotá.',opts:['durante','desde','hasta','desde hacía'],ans:'durante',exp:'"Durante" + duración de la acción.'},
+    {q:'Trabajé en esa empresa ___ 2018 ___ 2023.',opts:['desde / hasta','durante / desde','hasta / desde'],ans:'desde / hasta',exp:'"Desde" = inicio, "hasta" = fin del período.'},
+    {q:'No dormía bien ___ varios meses. Fue muy difícil.',opts:['desde hacía','durante','desde','hasta'],ans:'desde hacía',exp:'"Desde hacía" = inicio de un período que terminó en el pasado.'},
+    {q:'Viví en Medellín ___ 2020, cuando me mudé a Cali.',opts:['hasta','durante','desde','desde hacía'],ans:'hasta',exp:'"Hasta" = límite final de un período pasado.'},
+   ]},
+  {id:'v4',title:'Adverbios de frecuencia en el pasado',type:'mc',tag:'Vocabulario',
+   instr:'Elige el adverbio de frecuencia apropiado según el contexto.',
+   items:[
+    {q:'Javier ___ iba al gimnasio (4 de 7 días).',opts:['casi siempre','a veces','rara vez','casi nunca'],ans:'casi siempre',exp:'4 de 7 días = mucha frecuencia → "casi siempre".'},
+    {q:'Mis abuelos ___ viajaban (1-2 veces al año).',opts:['siempre','a menudo','rara vez','normalmente'],ans:'rara vez',exp:'1-2 veces al año = muy poca frecuencia → "rara vez".'},
+    {q:'Nosotros ___ veíamos una película los sábados (sin excepción).',opts:['siempre','a veces','rara vez','casi nunca'],ans:'siempre',exp:'Sin excepción cada sábado → "siempre".'},
+    {q:'De niña, ___ se acostaba antes de las 9.',opts:['casi nunca','siempre','a menudo','normalmente'],ans:'casi nunca',exp:'Muy pocas veces → "casi nunca".'},
+   ]},
+];
+
+const PRAG=[
+  {id:'p1',title:'Español colombiano — ¿cuál es más natural?',type:'mc',tag:'Pragmática',
+   note:'🇨🇴 En Colombia el Indefinido domina la conversación diaria, incluso para eventos recientes. Ambas formas son correctas; la elección depende del contexto y la región.',
+   instr:'Elige la opción más usada en el español colombiano cotidiano.',
+   items:[
+    {q:'"Esta mañana ___ arepa con hogao." (relato cotidiano)',opts:['desayuné','he desayunado'],ans:'desayuné',exp:'En Colombia el Indefinido es natural incluso para eventos del mismo día.'},
+    {q:'"Nunca ___ a los Llanos Orientales." (experiencia vital)',opts:['fui','he ido'],ans:'he ido',exp:'El Perfecto es más común para negar experiencias vitales.'},
+    {q:'"Durante mi carrera, ___ varios proyectos internacionales." (entrevista formal)',opts:['dirigí','he dirigido'],ans:'he dirigido',exp:'Contexto formal: el Perfecto conecta la experiencia pasada con el presente profesional.'},
+    {q:'"¿Ya ___ el nuevo álbum de Carlos Vives?" (conversación casual)',opts:['escuchaste','has escuchado'],ans:'escuchaste',exp:'En Colombia "¿ya escuchaste?" es más natural en conversación informal.'},
+   ]},
+  {id:'p2',title:'Propósito comunicativo — Imperfecto vs. Indefinido',type:'classify',tag:'Pragmática',
+   instr:'Clasifica cada función comunicativa en el tiempo verbal correcto.',
+   catA:'Pretérito Imperfecto',catB:'Pretérito Indefinido',clrA:SC.vocab,clrB:SC.gram,
+   items:[
+    {l:'Describir cómo era un lugar',a:'A'},{l:'Contar una acción puntual',a:'B'},
+    {l:'Hablar de hábitos pasados',a:'A'},{l:'Narrar una secuencia de eventos',a:'B'},
+    {l:'Describir el estado mental',a:'A'},{l:'Indicar cuándo ocurrió algo',a:'B'},
+    {l:'Crear el escenario',a:'A'},{l:'Interrumpir una acción en curso',a:'B'},
+   ]},
+  {id:'p3',title:'Registro: formal vs. informal',type:'mc',tag:'Pragmática',
+   instr:'Elige la respuesta más apropiada según el contexto indicado.',
+   items:[
+    {q:'[Entrevista de trabajo] "¿Cuánto tiempo trabajó en su empresa anterior?"',
+     opts:['Trabajé cinco años y adquirí experiencia en gestión de proyectos.','Estuve cinco años pero la verdad me aburrí bastante.'],
+     ans:'Trabajé cinco años y adquirí experiencia en gestión de proyectos.',
+     exp:'Contexto formal → registro culto, vocabulario profesional.'},
+    {q:'[Chat con amigo] "¿Qué hiciste ayer?"',
+     opts:['Me levanté a las siete y posteriormente me dirigí a la biblioteca.','Me levanté tarde y fui a la biblio a estudiar un rato.'],
+     ans:'Me levanté tarde y fui a la biblio a estudiar un rato.',
+     exp:'Conversación informal → lenguaje natural y espontáneo.'},
+    {q:'[Red social] Un recuerdo de viaje:',
+     opts:['He visitado Cartagena el verano pasado y fue increíble.','Visité Cartagena el verano pasado y fue increíble.'],
+     ans:'Visité Cartagena el verano pasado y fue increíble.',
+     exp:'"El verano pasado" = tiempo cerrado → Indefinido, incluso en redes sociales.'},
+   ]},
+];
+
+const COMP=[
+  {id:'c1',title:'Comprensión lectora: la historia de Fede',type:'reading',tag:'Comprensión',
+   text:`Hace poco cumplí el sueño de mi vida: compré mi primera casa. Antes vivía en un apartamento de alquiler que era muy caro y el casero, además, era insoportable y siempre estaba enfadado. Yo intentaba pagar las facturas a tiempo, pero un día se estropeó el calentador porque era muy viejo, y el dueño de la casa me dijo que yo lo había roto porque me duchaba muchas veces.\n\nA partir de ese momento empecé a buscar una casa para comprar, pues ya no quería vivir más en alquiler. Después de casi cuatro meses buscando por internet y viendo casas, al final encontré la que buscaba y fui a verla con el agente de la inmobiliaria.\n\nMe encantó nada más entré en ella, y a los dos días el banco aprobó mi hipoteca. El fin de semana pasado hice la mudanza y ya lo tengo casi todo instalado. ¡Ahora soy el hombre más feliz de la tierra!`,
+   instr:'Lee el texto y responde las preguntas.',
+   items:[
+    {q:'¿Cómo era la situación de Fede antes de comprar su casa?',opts:['Vivía en un apartamento barato y cómodo.','Vivía en un apartamento caro con un casero difícil.','Vivía con su familia en una casa grande.'],ans:'Vivía en un apartamento caro con un casero difícil.',exp:'El texto dice: "era muy caro" y el casero "era insoportable".'},
+    {q:'¿Por qué el casero culpó a Fede del calentador roto?',opts:['Porque Fede lo rompió jugando.','Porque el calentador era nuevo.','Porque Fede se duchaba muchas veces, según el casero.'],ans:'Porque Fede se duchaba muchas veces, según el casero.',exp:'"...me dijo que yo lo había roto porque me duchaba muchas veces."'},
+    {q:'¿Cuánto tiempo tardó Fede en encontrar su casa?',opts:['Unas dos semanas.','Casi cuatro meses.','Más de un año.'],ans:'Casi cuatro meses.',exp:'"Después de casi cuatro meses buscando por internet..."'},
+    {q:'¿Qué tiempo verbal predomina en las descripciones de la situación ANTERIOR?',opts:['Pretérito Indefinido','Pretérito Imperfecto','Pretérito Perfecto'],ans:'Pretérito Imperfecto',exp:'Las descripciones (vivía, era, intentaba) usan el Imperfecto.'},
+    {q:'¿Qué tiempo verbal usa Fede para narrar las acciones paso a paso?',opts:['Pretérito Imperfecto','Pretérito Perfecto','Pretérito Indefinido'],ans:'Pretérito Indefinido',exp:'Las acciones concretas (empecé, encontré, fui, aprobó, hice) usan el Indefinido.'},
+   ]},
+  {id:'c2',title:'Identificación de tiempos verbales',type:'verbid',tag:'Comprensión',
+   instr:'Identifica el tiempo verbal de cada verbo subrayado del texto.',
+   excerpt:'Hace poco [cumplí] el sueño de mi vida. Antes [vivía] en un apartamento que [era] muy caro. Yo [intentaba] pagar a tiempo, pero un día el calentador se [estropeó]. El dueño me dijo que yo lo [había roto].',
+   verbs:[
+    {v:'cumplí',opts:['Indefinido','Imperfecto','Perfecto','Pluscuamperfecto'],ans:'Indefinido',exp:'Acción puntual y completa en el pasado.'},
+    {v:'vivía',opts:['Indefinido','Imperfecto','Perfecto','Pluscuamperfecto'],ans:'Imperfecto',exp:'Situación habitual en el pasado.'},
+    {v:'era',opts:['Indefinido','Imperfecto','Perfecto','Pluscuamperfecto'],ans:'Imperfecto',exp:'Descripción de cómo era el apartamento.'},
+    {v:'intentaba',opts:['Indefinido','Imperfecto','Perfecto','Pluscuamperfecto'],ans:'Imperfecto',exp:'Acción habitual o en progreso en el pasado.'},
+    {v:'estropeó',opts:['Indefinido','Imperfecto','Perfecto','Pluscuamperfecto'],ans:'Indefinido',exp:'Acción puntual que interrumpió la situación.'},
+    {v:'había roto',opts:['Indefinido','Imperfecto','Perfecto','Pluscuamperfecto'],ans:'Pluscuamperfecto',exp:'Acción que ocurrió ANTES de la conversación.'},
+   ]},
+];
+
+const ESCR=[
+  {id:'e1',title:'Completa la anécdota — viaje a Cartagena',type:'story',tag:'Escritura',
+   instr:'Elige el tiempo verbal correcto para narrar esta anécdota de manera natural.',
+   parts:[
+    {t:'El verano pasado '},{id:1,opts:['fui','iba','he ido'],ans:'fui',why:'Acción específica del verano pasado → Indefinido.'},
+    {t:' de viaje a Cartagena. La ciudad '},{id:2,opts:['era','fue','ha sido'],ans:'era',why:'Descripción de la ciudad → Imperfecto.'},
+    {t:' preciosa. Una noche '},{id:3,opts:['caminaba','caminé','caminaría'],ans:'caminaba',why:'Acción en progreso (escenario) → Imperfecto.'},
+    {t:' por el centro cuando de repente '},{id:4,opts:['escuché','escuchaba','he escuchado'],ans:'escuché',why:'Acción puntual que interrumpe → Indefinido.'},
+    {t:' música vallenata. Me '},{id:5,opts:['acerqué','acercaba','me he acercado'],ans:'acerqué',why:'Acción puntual y completa → Indefinido.'},
+    {t:' a los músicos y '},{id:6,opts:['empecé','empezaba','he empezado'],ans:'empecé',why:'Nueva acción puntual → Indefinido.'},
+    {t:' a bailar. ¡'},{id:7,opts:['Fue','Era','Ha sido'],ans:'Fue',why:'Evaluación de la experiencia como evento completo → Indefinido.'},
+    {t:' la mejor noche de mi vida!'},
+   ]},
+  {id:'e2',title:'Transformación de oraciones',type:'transform',tag:'Escritura',
+   instr:'Lee la oración original. Cámbiala usando el marcador nuevo y escribe la frase correcta.',
+   items:[
+    {orig:'Esta semana he comido mucho picante.',marker:'La semana pasada',model:'La semana pasada comí mucho picante.',tip:'Cambia "esta semana" (Perfecto) → "la semana pasada" (Indefinido).'},
+    {orig:'Siempre iba al colegio a pie.',marker:'El lunes pasado',model:'El lunes pasado fui al colegio a pie.',tip:'Cambia el hábito (Imperfecto) → acción específica (Indefinido).'},
+    {orig:'El año pasado viajé a Medellín.',marker:'Nunca en mi vida',model:'Nunca en mi vida he viajado a Medellín.',tip:'Cambia el pasado específico (Indefinido) → experiencia vital (Perfecto).'},
+    {orig:'Vivía en Bogotá hace cinco años.',marker:'Hace cinco años',model:'Hace cinco años vivía / viví en Bogotá.',tip:'"Hace + tiempo" acepta tanto Indefinido como Imperfecto.'},
+   ]},
+  {id:'e3',title:'Escritura libre guiada',type:'guided',tag:'Escritura',
+   instr:'Responde con al menos una oración completa. Usa el tiempo verbal indicado.',
+   prompts:[
+    {q:'¿Dónde vivías cuando eras niño/a? Descríbelo.',tense:'Pretérito Imperfecto',ph:'Cuando era niño/a, vivía en... Mi barrio era...',tip:'Usa el Imperfecto para describir lugares y situaciones del pasado.'},
+    {q:'¿Cuál es la experiencia más especial que has tenido en tu vida?',tense:'Pretérito Perfecto + Indefinido',ph:'La experiencia más especial que he tenido fue cuando...',tip:'Usa el Perfecto para introducirla y el Indefinido para narrarla.'},
+    {q:'Cuéntanos sobre un día especial del pasado. ¿Qué pasó?',tense:'Indefinido + Imperfecto',ph:'Un día especial fue... Era de mañana cuando... De repente...',tip:'Combina Imperfecto (escenario) e Indefinido (acciones puntuales).'},
+   ]},
+];
+
+const ALL={gram:GRAM,vocab:VOCAB,prag:PRAG,comp:COMP,escr:ESCR};
+const STATE={};
+SECS.forEach(s=>{STATE[s.id]={};});
+
+function gs(sid,eid){
+  if(!STATE[sid][eid]) STATE[sid][eid]={ans:{},checked:false,clsA:[],clsB:[],bank:null,sel:null,selR:null,pairs:[],shuffled:null,texts:{}};
+  return STATE[sid][eid];
+}
+
+function countDone(sid){
+  const exs=ALL[sid]||[];
+  return exs.filter(ex=>gs(sid,ex.id).checked).length;
+}
+
+function calcSecScore(sid){
+  let r=0,t=0;
+  (ALL[sid]||[]).forEach(ex=>{
+    const st=gs(sid,ex.id);
+    if(!st.checked)return;
+    if(ex.type==='mc'||ex.type==='verbid'){
+      ex.items.forEach((it,i)=>{t++;if(st.ans[i]===it.ans)r++;});
+    } else if(ex.type==='story'){
+      ex.parts.filter(p=>p.id).forEach(p=>{t++;if(st.ans[p.id]===p.ans)r++;});
+    } else if(ex.type==='classify'){
+      ex.items.forEach(it=>{t++;const pl=(st.clsA||[]).includes(it.l)?'A':(st.clsB||[]).includes(it.l)?'B':null;if(pl===it.a)r++;});
+    } else if(ex.type==='match'){
+      ex.pairs.forEach(p=>{t++;if((st.pairs||[]).some(pr=>pr.l===p.l&&pr.r===p.r))r++;});
+    } else if(ex.type==='reading'){
+      ex.items.forEach((it,i)=>{t++;if(st.ans[i]===it.ans)r++;});
+    }
+  });
+  return{r,t};
+}
+
+function calcGlobalPts(){
+  let p=0;
+  SECS.forEach(s=>{const{r}=calcSecScore(s.id);p+=r;});
+  return p;
+}
+
+function render(){
+  const sec=SECS.find(s=>s.id===active);
+  document.documentElement.style.setProperty('--sc',sec.clr);
+  renderNav();
+  renderBanner(sec);
+  renderMain();
+  updatePts();
+}
+
+function renderNav(){
+  const el=document.getElementById('nav');
+  el.innerHTML=SECS.map(s=>{
+    const done=countDone(s.id);
+    const total=(ALL[s.id]||[]).length;
+    return `<button class="nav-tab${s.id===active?' active':''}" style="--tc:${s.clr}" onclick="setActive('${s.id}')">
+      ${s.label}
+      <span class="nav-badge">${done}/${total}</span>
+    </button>`;
+  }).join('');
+}
+
+function renderBanner(sec){
+  const{r,t}=calcSecScore(active);
+  const done=countDone(active);
+  const total=(ALL[active]||[]).length;
+  const pct=total>0?Math.round(done/total*100):0;
+  document.getElementById('banner').innerHTML=`
+    <div class="sec-title">${sec.label}</div>
+    <div class="sec-meta">Los tiempos del pasado en el español colombiano</div>
+    <div class="sec-stats">
+      <span class="sec-stat">Ejercicios: <strong>${done}/${total} completados</strong></span>
+      ${t>0?`<span class="sec-stat">Aciertos: <strong>${r}/${t} preguntas</strong></span>`:''}
+    </div>
+    <div class="sec-prog-bar"><div class="sec-prog-fill" style="width:${pct}%"></div></div>`;
+}
+
+function updatePts(){
+  const np=calcGlobalPts();
+  if(np!==globalPts){
+    globalPts=np;
+    const el=document.getElementById('pts-val');
+    el.textContent=np;
+    el.classList.remove('bump');
+    void el.offsetWidth;
+    el.classList.add('bump');
+  }
+}
+
+function renderMain(){
+  const exs=ALL[active]||[];
+  document.getElementById('main').innerHTML=exs.map((ex,i)=>renderCard(ex,i+1)).join('');
+}
+
+function renderCard(ex,num){
+  const st=gs(active,ex.id);
+  const sec=SECS.find(s=>s.id===active);
+  let body='';
+  if(ex.note) body+=`<div class="note-box">${ex.note}</div>`;
+  if(ex.intro) body+=`<div class="intro-box">${ex.intro}</div>`;
+  body+=`<div class="instr">${ex.instr||'Responde las preguntas.'}</div>`;
+
+  if(ex.type==='mc') body+=renderMC(ex,st);
+  else if(ex.type==='story') body+=renderStory(ex,st);
+  else if(ex.type==='classify') body+=renderClassify(ex,st);
+  else if(ex.type==='match') body+=renderMatch(ex,st);
+  else if(ex.type==='reading') body+=renderReading(ex,st);
+  else if(ex.type==='verbid') body+=renderVerbId(ex,st);
+  else if(ex.type==='transform') body+=renderTransform(ex,st);
+  else if(ex.type==='guided') body+=renderGuided(ex,st);
+
+  body+=renderBtnRow(ex,st);
+
+  return `<div class="ex-card${st.checked?' done':''}" id="card-${ex.id}">
+    <div class="ex-hdr" style="--sc:${sec.clr}">
+      <div class="ex-hdr-left">
+        <div class="ex-num">${num}</div>
+        <div class="ex-info">
+          <div class="ex-tag">${ex.tag||''}</div>
+          <div class="ex-title">${ex.title}</div>
+        </div>
+      </div>
+      <div class="ex-check${st.checked?' done':''}">
+        <svg class="check-icon" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div class="ex-body" style="--sc:${sec.clr}">${body}</div>
+  </div>`;
+}
+
+function renderMC(ex,st){
+  return ex.items.map((it,i)=>{
+    const ans=st.ans[i];
+    let opts=it.opts.map(o=>{
+      let c='opt';
+      if(st.checked){if(o===it.ans)c+=' reveal';else if(ans===o)c+=' wrong';}
+      else if(ans===o) c+=' selected';
+      return `<button class="${c}" onclick="pickOpt('${ex.id}',${i},'${o.replace(/'/g,"\\'")}',${st.checked})">${o}</button>`;
+    }).join('');
+    let fb='';
+    if(st.checked){
+      const ok=ans===it.ans;
+      fb=`<div class="fb ${ok?'ok':'no'}">${ok?'✓ Correcto. ':'✗ Respuesta correcta: <strong>'+it.ans+'</strong> — '}${it.exp}</div>`;
+    }
+    return `<div class="q-wrap" id="qw-${ex.id}-${i}">
+      <div class="q-text">${i+1}. ${it.q.replace('___','<u>&nbsp;&nbsp;&nbsp;&nbsp;</u>')}</div>
+      <div class="opts">${opts}</div>${fb}
+    </div>`;
+  }).join('');
+}
+
+function renderStory(ex,st){
+  let line='<div class="story-line">';
+  ex.parts.forEach(p=>{
+    if(p.t) line+=`<span>${p.t}</span>`;
+    else{
+      const v=st.ans[p.id]||'';
+      const cls=st.checked?(v===p.ans?'ok':'no'):'idle';
+      line+=`<select class="s-sel ${cls}" ${st.checked?'disabled':''} onchange="pickStory('${ex.id}',${p.id},this.value)">
+        <option value="">---</option>
+        ${p.opts.map(o=>`<option value="${o.replace(/"/g,'&quot;')}" ${v===o?'selected':''}>${o}</option>`).join('')}
+      </select>`;
+    }
+  });
+  line+='</div>';
+  if(st.checked){
+    const wrong=ex.parts.filter(p=>p.id&&st.ans[p.id]!==p.ans);
+    if(wrong.length===0){
+      line+=`<div class="fb ok" style="margin-top:12px">✓ ¡Perfecto! Todos los tiempos son correctos.</div>`;
+    } else {
+      line+=`<div style="margin-top:10px">${ex.parts.filter(p=>p.id).map(p=>{
+        const ok=st.ans[p.id]===p.ans;
+        return `<div class="fb ${ok?'ok':'no'}" style="margin-bottom:5px">${ok?'✓':'✗'} Hueco ${p.id}: <strong>${p.ans}</strong> — ${p.why}</div>`;
+      }).join('')}</div>`;
+    }
+  }
+  return line;
+}
+
+function renderClassify(ex,st){
+  if(!st.bank) st.bank=[...ex.items.map(i=>i.l)];
+  const cA=ex.clrA,cB=ex.clrB;
+  const aB=cA+'22',bB=cB+'22';
+  let html=`<div class="cls-cols">
+    <div class="cls-col" style="--bd:${cA}55;--bg:${aB};--hc:${cA}" onclick="placeChip('${ex.id}','A')">
+      <div class="col-head">${ex.catA}</div>
+      <div class="col-items">${(st.clsA||[]).map(l=>{
+        const ok=ex.items.find(i=>i.l===l)?.a==='A';
+        return `<span class="chip ${st.checked?(ok?'ok-chip':'no-chip'):'a-chip'}" style="--ca:${cA};--ca-bg:${aB}" onclick="removeChip('${ex.id}','${l}',event)">${l} ${st.checked?'':'×'}</span>`;
+      }).join('')}</div>
+    </div>
+    <div class="cls-col" style="--bd:${cB}55;--bg:${bB};--hc:${cB}" onclick="placeChip('${ex.id}','B')">
+      <div class="col-head">${ex.catB}</div>
+      <div class="col-items">${(st.clsB||[]).map(l=>{
+        const ok=ex.items.find(i=>i.l===l)?.a==='B';
+        return `<span class="chip ${st.checked?(ok?'ok-chip':'no-chip'):'b-chip'}" style="--cb:${cB};--cb-bg:${bB}" onclick="removeChip('${ex.id}','${l}',event)">${l} ${st.checked?'':'×'}</span>`;
+      }).join('')}</div>
+    </div>
+  </div>
+  <div class="bank">
+    <div class="bank-label">Banco de palabras — selecciona y haz clic en una columna</div>
+    ${(st.bank||[]).map(l=>`<span class="chip bank-chip ${st.sel===l?'sel-chip':''}" onclick="selChip('${ex.id}','${l}')">${l}</span>`).join('')}
+  </div>`;
+  if(st.checked){
+    const r=ex.items.filter(it=>{const p=(st.clsA||[]).includes(it.l)?'A':(st.clsB||[]).includes(it.l)?'B':null;return p===it.a;}).length;
+    const t=ex.items.length;
+    html+=`<div class="fb ${r===t?'ok':r>t*.6?'':'no'}">${r===t?'✓ ¡Perfecto! Todo correcto.':'Has clasificado '+r+'/'+t+' marcadores correctamente. Los marcadores en rojo están mal.'}</div>`;
+  }
+  return html;
+}
+
+function renderMatch(ex,st){
+  if(!st.shuffled) st.shuffled=[...ex.pairs.map(p=>p.r)].sort((a,b)=>a.localeCompare(b));
+  if(!st.pairs) st.pairs=[];
+  const pL=(st.pairs||[]).map(p=>p.l);
+  const pR=(st.pairs||[]).map(p=>p.r);
+  let html=`<div class="match-cols">
+    <div>
+      <div class="match-col-head">Infinitivos</div>
+      ${ex.pairs.map(p=>{
+        const paired=pL.includes(p.l);
+        const pr=(st.pairs||[]).find(x=>x.l===p.l);
+        const ok=st.checked&&pr&&ex.pairs.find(ep=>ep.l===p.l)?.r===pr.r;
+        const bad=st.checked&&pr&&!ok;
+        return `<div class="m-item ${st.sel===p.l?'msel':''}${paired&&!st.checked?' mpaired':''}${ok?' mpaired':''}${bad?' mbad':''}" onclick="matchClick('${ex.id}','L','${p.l}',${st.checked})">${p.l}${paired&&!st.checked?' ✓':''}</div>`;
+      }).join('')}
+    </div>
+    <div>
+      <div class="match-col-head">Participios</div>
+      ${st.shuffled.map(r=>{
+        const paired=pR.includes(r);
+        const pr=(st.pairs||[]).find(x=>x.r===r);
+        const ok=st.checked&&pr&&ex.pairs.find(ep=>ep.l===pr.l)?.r===r;
+        const bad=st.checked&&pr&&!ok;
+        return `<div class="m-item ${st.selR===r?'msel':''}${paired&&!st.checked?' mpaired':''}${ok?' mpaired':''}${bad?' mbad':''}" onclick="matchClick('${ex.id}','R','${r}',${st.checked})">${r}${paired&&!st.checked?' ✓':''}</div>`;
+      }).join('')}
+    </div>
+  </div>`;
+  if(st.checked){
+    const r=(st.pairs||[]).filter(pr=>ex.pairs.find(ep=>ep.l===pr.l&&ep.r===pr.r)).length;
+    html+=`<div class="fb ${r===ex.pairs.length?'ok':'no'}">${r===ex.pairs.length?'✓ ¡Perfecto! Todos los pares son correctos.':'Has unido '+r+'/'+ex.pairs.length+' pares correctamente. Respuestas: '+ex.pairs.map(p=>p.l+' → '+p.r).join(', ')+'.'}</div>`;
+  }
+  return html;
+}
+
+function renderReading(ex,st){
+  const txt=ex.text.split('\n\n').map(p=>`<p>${p}</p>`).join('');
+  let html=`<div class="read-box">${txt}</div>`;
+  html+=ex.items.map((it,i)=>{
+    const ans=st.ans[i];
+    let opts=it.opts.map(o=>{
+      let c='opt';
+      if(st.checked){if(o===it.ans)c+=' reveal';else if(ans===o)c+=' wrong';}
+      else if(ans===o) c+=' selected';
+      return `<button class="${c}" style="text-align:left;width:100%" onclick="pickOpt('${ex.id}',${i},'${o.replace(/'/g,"\\'")}',${st.checked})">${o}</button>`;
+    }).join('');
+    let fb='';
+    if(st.checked){const ok=ans===it.ans;fb=`<div class="fb ${ok?'ok':'no'}">${ok?'✓ ':('✗ Correcto: '+it.ans+' — ')}${it.exp}</div>`;}
+    return `<div class="q-wrap"><div class="q-text">${i+1}. ${it.q}</div><div class="opts" style="flex-direction:column;align-items:stretch">${opts}</div>${fb}</div>`;
+  }).join('');
+  return html;
+}
+
+function renderVerbId(ex,st){
+  const highlighted=ex.excerpt.replace(/\[([^\]]+)\]/g,'<span class="vb-hi">$1</span>');
+  let html=`<div class="read-box" style="max-height:auto">${highlighted}</div>`;
+  html+=ex.verbs.map((v,i)=>{
+    const ans=st.ans[i];
+    let opts=v.opts.map(o=>{
+      let c='opt';
+      if(st.checked){if(o===v.ans)c+=' reveal';else if(ans===o)c+=' wrong';}
+      else if(ans===o) c+=' selected';
+      return `<button class="${c}" onclick="pickOpt('${ex.id}',${i},'${o}',${st.checked})">${o}</button>`;
+    }).join('');
+    let fb='';
+    if(st.checked){const ok=ans===v.ans;fb=`<div class="fb ${ok?'ok':'no'}">${ok?'✓ ':('✗ Es '+v.ans+' — ')}${v.exp}</div>`;}
+    return `<div class="q-wrap"><div class="q-text">${i+1}. <span class="vb-hi">${v.v}</span> — ¿Qué tiempo verbal es?</div><div class="opts">${opts}</div>${fb}</div>`;
+  }).join('');
+  return html;
+}
+
+function renderTransform(ex,st){
+  return ex.items.map((it,i)=>{
+    const txt=(st.texts&&st.texts[i])||'';
+    return `<div class="q-wrap" style="margin-bottom:14px">
+      <div class="q-text" style="font-size:13.5px;color:#888;margin-bottom:4px">Original: <em>${it.orig}</em></div>
+      <div class="tip-row">Marcador nuevo: <strong>"${it.marker}"</strong> — ${it.tip}</div>
+      <textarea class="ta" rows="2" placeholder="Escribe aquí tu respuesta..." ${st.checked?'disabled':''} oninput="setTxt('${ex.id}',${i},this.value)">${txt}</textarea>
+      ${st.checked?`<div class="model-ans"><span class="model-lbl">Respuesta modelo</span>${it.model}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderGuided(ex,st){
+  return ex.prompts.map((pr,i)=>{
+    const txt=(st.texts&&st.texts[i])||'';
+    return `<div class="q-wrap" style="margin-bottom:14px">
+      <div class="q-text">${i+1}. ${pr.q}</div>
+      <div class="tip-row">Tiempo verbal: <strong>${pr.tense}</strong> — ${pr.tip}</div>
+      <textarea class="ta" rows="3" placeholder="${pr.ph}" ${st.checked?'disabled':''} oninput="setTxt('${ex.id}',${i},this.value)">${txt}</textarea>
+    </div>`;
+  }).join('');
+}
+
+function renderBtnRow(ex,st){
+  const isWrite=ex.type==='transform'||ex.type==='guided';
+  if(!st.checked){
+    let disabled=false;
+    if(ex.type==='mc'||ex.type==='verbid') disabled=Object.keys(st.ans).length<(ex.items?.length||ex.verbs?.length||0);
+    else if(ex.type==='reading') disabled=Object.keys(st.ans).length<(ex.items?.length||0);
+    return `<div class="btn-row"><button class="btn-check" ${disabled&&!isWrite?'disabled':''} onclick="checkEx('${ex.id}','${ex.type}')">${isWrite?'Ver respuesta modelo':'Comprobar respuestas'}</button></div>`;
+  }
+  return `<div class="btn-row">
+    ${scoreHtml(ex,st)}
+    <button class="btn-retry" onclick="resetEx('${ex.id}')">Intentar de nuevo</button>
+  </div>`;
+}
+
+function scoreHtml(ex,st){
+  if(ex.type==='transform'||ex.type==='guided') return '';
+  let r=0,t=0;
+  if(ex.type==='mc'||ex.type==='verbid'){
+    const arr=ex.items||ex.verbs||[];
+    arr.forEach((it,i)=>{t++;if(st.ans[i]===(it.ans))r++;});
+  } else if(ex.type==='story'){
+    ex.parts.filter(p=>p.id).forEach(p=>{t++;if(st.ans[p.id]===p.ans)r++;});
+  } else if(ex.type==='classify'){
+    ex.items.forEach(it=>{t++;const pl=(st.clsA||[]).includes(it.l)?'A':(st.clsB||[]).includes(it.l)?'B':null;if(pl===it.a)r++;});
+  } else if(ex.type==='match'){
+    ex.pairs.forEach(p=>{t++;if((st.pairs||[]).some(pr=>pr.l===p.l&&pr.r===p.r))r++;});
+  } else if(ex.type==='reading'){
+    ex.items.forEach((it,i)=>{t++;if(st.ans[i]===it.ans)r++;});
+  }
+  const cls=r===t?'sp-great':r>=t*.6?'sp-ok':'sp-low';
+  return `<span class="score-pill ${cls}">${r===t?'★ ':''}${r}/${t} correctas</span>`;
+}
+
+window.setActive=id=>{active=id;render();window.scrollTo({top:0,behavior:'smooth'});};
+
+window.pickOpt=(eid,idx,val,locked)=>{
+  if(locked)return;
+  gs(active,eid).ans[idx]=val;
+  render();
+};
+
+window.pickStory=(eid,id,val)=>{
+  gs(active,eid).ans[id]=val;
+  render();
+};
+
+window.setTxt=(eid,idx,val)=>{
+  const st=gs(active,eid);
+  if(!st.texts)st.texts={};
+  st.texts[idx]=val;
+};
+
+window.checkEx=(eid)=>{
+  gs(active,eid).checked=true;
+  render();
+  setTimeout(()=>{
+    const el=document.getElementById('card-'+eid);
+    if(el) el.scrollIntoView({behavior:'smooth',block:'nearest'});
+  },50);
+};
+
+window.resetEx=(eid)=>{
+  const st=gs(active,eid);
+  Object.assign(st,{ans:{},checked:false,clsA:[],clsB:[],sel:null,selR:null,pairs:[],texts:{},shuffled:null,bank:null});
+  render();
+};
+
+window.selChip=(eid,label)=>{
+  const st=gs(active,eid);
+  if(st.checked)return;
+  st.sel=st.sel===label?null:label;
+  render();
+};
+
+window.placeChip=(eid,dest)=>{
+  const st=gs(active,eid);
+  if(st.checked||!st.sel)return;
+  const lbl=st.sel;
+  st.clsA=(st.clsA||[]).filter(l=>l!==lbl);
+  st.clsB=(st.clsB||[]).filter(l=>l!==lbl);
+  st.bank=(st.bank||[]).filter(l=>l!==lbl);
+  if(dest==='A')st.clsA.push(lbl);
+  else st.clsB.push(lbl);
+  st.sel=null;
+  render();
+};
+
+window.removeChip=(eid,label,e)=>{
+  e.stopPropagation();
+  const st=gs(active,eid);
+  if(st.checked)return;
+  st.clsA=(st.clsA||[]).filter(l=>l!==label);
+  st.clsB=(st.clsB||[]).filter(l=>l!==label);
+  if(!st.bank)st.bank=[];
+  if(!st.bank.includes(label))st.bank.push(label);
+  render();
+};
+
+window.matchClick=(eid,side,val,locked)=>{
+  if(locked)return;
+  const st=gs(active,eid);
+  if(!st.pairs)st.pairs=[];
+  if(side==='L'){
+    st.sel=st.sel===val?null:val;
+    if(st.sel&&st.selR){
+      st.pairs=st.pairs.filter(p=>p.l!==st.sel&&p.r!==st.selR);
+      st.pairs.push({l:st.sel,r:st.selR});
+      st.sel=null;st.selR=null;
+    }
+  } else {
+    st.selR=st.selR===val?null:val;
+    if(st.sel&&st.selR){
+      st.pairs=st.pairs.filter(p=>p.l!==st.sel&&p.r!==st.selR);
+      st.pairs.push({l:st.sel,r:st.selR});
+      st.sel=null;st.selR=null;
+    }
+  }
+  render();
+};
+
+SECS.forEach(s=>{
+  (ALL[s.id]||[]).forEach(ex=>{
+    if(ex.type==='classify'){const st=gs(s.id,ex.id);if(!st.bank)st.bank=[...ex.items.map(i=>i.l)];}
+    if(ex.type==='match'){const st=gs(s.id,ex.id);if(!st.shuffled)st.shuffled=[...ex.pairs.map(p=>p.r)].sort((a,b)=>a.localeCompare(b));if(!st.pairs)st.pairs=[];}
+  });
+});
+
+render();
+</script>
